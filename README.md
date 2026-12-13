@@ -56,7 +56,8 @@ TODO: Enter to start, P to pause, R to restart (game states module).
 | `src/player.c/.h` | player input, movement, shooting cooldown, blink |
 | `src/formation.c/.h` | enemy grid, movement, edge descent, enemy fire, waves |
 | `src/collisions.c/.h` | player and enemy hits, points, damage and temporary invulnerability |
-| `src/main.c` | temporary test loop, will be replaced by the game module |
+| `src/game.c/.h` | frame updates, defeat, wave transitions and victory |
+| `src/main.c` | input, drawing and the game loop |
 
 ## Main data structures
 
@@ -100,8 +101,10 @@ Per wave (wave 1 to 3), set in `types.h`:
 | Enemies shoot only from the bottom-most alive enemy of a column | TODO |
 | Several bullets near one enemy: one kill, points once | OK (logic test) |
 | Several hits on the player close together: invulnerability holds | OK (logic test) |
-| Clear a wave with bullets on screen: no leftovers | TODO |
-| Both defeats, victory after wave 3, restart | TODO |
+| Clear a wave with bullets on screen: no leftovers | OK (logic test) |
+| Last life lost or a living enemy reaches the player zone: simulation stops | OK (logic test) |
+| Clear all 165 enemies across three waves, retain HP and win with 2970 points | OK (logic test) |
+| Restart | TODO |
 | Pause during invulnerability | TODO |
 
 ## Memory check
@@ -114,7 +117,7 @@ leaks --atExit -- ./build/space_invaders
 
 ## Known issues
 
-- The test loop continues at zero HP or after clearing the first wave. Game screens and transitions are still pending.
+- The next wave starts immediately and keeps the current HP and score. After victory or defeat, use Esc to exit. Restart is still pending.
 
 ## Contributions
 
@@ -122,4 +125,4 @@ leaks --atExit -- ./build/space_invaders
 |---|---|---|
 | Somis Roman (student 1) | `types.h`; `bullets.c` (`pool_create`, `pool_destroy`, `pool_fire`, `pool_update`, `pool_remove`, `pool_clear`, `bullet_rect`, `pool_draw`); `player.c` (`player_init`, `player_read_input`, `player_update`, `player_is_invulnerable`, `player_draw`) | cooldown, pool capacity and reuse, play-area bounds, blink |
 | Max (student 2) | `formation.c` (`formation_start_wave`, `formation_destroy`, `formation_update`, `formation_draw`, `formation_kill`, `formation_cleared`, `enemy_points`) | TODO |
-| Artiom (student 3) | `collisions.c` (`check_player_bullets`, `check_enemy_bullets`), score and HP display | single kills, scoring, simultaneous hits, timer expiry and zero HP |
+| Artiom (student 3) | `collisions.c` (`check_player_bullets`, `check_enemy_bullets`), score and HP display, `game_update`, `finish_wave`, `draw_loss`, `draw_win` | wave transitions, victory, both defeats, single kills, scoring, simultaneous hits, timer expiry and zero HP |
