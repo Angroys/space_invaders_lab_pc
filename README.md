@@ -4,9 +4,6 @@ Space Invaders game for the PC lab at UTM, FCIM (final C project, team of 3).
 Written in C11 with [raylib](https://www.raylib.com/) for the window, drawing and keyboard input.
 All game rules (movement, bullets, enemy formation, waves) are our own code.
 
-> This README is a draft and is filled in as the modules get merged.
-> Sections marked TODO are waiting for the matching module.
-
 ## Platform
 
 Tested on **macOS** (Apple Silicon) with CLion and from the terminal.
@@ -15,7 +12,7 @@ Tested on **macOS** (Apple Silicon) with CLion and from the terminal.
 
 - C compiler with C11 support (Apple clang from Xcode Command Line Tools)
 - CMake 3.16 or newer
-- raylib 5.x
+- raylib (tested with Homebrew 6.2)
 
 Install on macOS with Homebrew:
 
@@ -100,8 +97,8 @@ Per wave (wave 1 to 3), set in `types.h`:
 | Bullets that leave the screen free their slot and it gets reused | OK |
 | Ship stops at the left and right walls | OK |
 | Enemy hit costs one life and starts a 1.5 s timer | OK (logic test) |
-| Formation reverses and drops once per wall contact | TODO |
-| Enemies shoot only from the bottom-most alive enemy of a column | TODO |
+| Remove both outer columns and check turns at both walls | OK (surviving edges, one drop per contact) |
+| Enemies shoot only from the bottom-most living enemy in a nonempty column | OK (500 shots with empty columns and a gap in the bottom row) |
 | Several bullets near one enemy: one kill, points once | OK (logic test) |
 | Several hits on the player close together: invulnerability holds | OK (logic test) |
 | Clear a wave with bullets on screen: no leftovers | OK (logic test) |
@@ -109,10 +106,17 @@ Per wave (wave 1 to 3), set in `types.h`:
 | Clear all 165 enemies across three waves, retain HP and win with 2970 points | OK (logic test) |
 | Start with Enter and restart with R from pause, victory and defeat | OK (simulated input, 300 restarts) |
 | Pause during invulnerability | OK (timers and positions frozen, resumed with P) |
+| F switches to fullscreen and back while paused | OK (800 x 600 to 1920 x 1080 and back) |
 
 ## Memory check
 
-Local macOS logic test with simulated input and drawing disabled, 300 restarts. AddressSanitizer reported no errors. The leaks tool reported zero leaked bytes with a restricted memory access warning. A full interactive run under leaks is still pending.
+Local checks on Apple Silicon with Apple Clang 21 and raylib 6.2 used temporary test harnesses. No test shortcuts are enabled in the game.
+
+- A scripted raylib run rendered all three waves, victory, both losses, pause, fullscreen and restarts. The harness placed shots on enemies to exercise the normal collision and wave code. macOS `leaks` reported **0 leaks, 0 leaked bytes**, with a warning about restricted memory access.
+- AddressSanitizer and UndefinedBehaviorSanitizer reported no errors in the logic tests, including 300 restarts.
+- A separate check counted game allocations and frees across 300 three-wave sessions and simulated five allocation failures. Each cleanup left zero outstanding game allocations.
+
+To reproduce the memory check manually, run the command below, play through the waves, restart with R, then exit with Esc.
 
 ```bash
 leaks --atExit -- ./build/space_invaders
@@ -120,12 +124,12 @@ leaks --atExit -- ./build/space_invaders
 
 ## Known issues
 
-- The next wave starts immediately, keeping HP and score. R starts a new game on wave one with three lives and zero points.
+- No blocking gameplay issues found in the checks above. Fullscreen preserves the 4:3 playfield, so wider displays have side margins.
 
 ## Contributions
 
 | Name | Modules / functions | Tests |
 |---|---|---|
 | Somis Roman (student 1) | `types.h`; `bullets.c` (`pool_create`, `pool_destroy`, `pool_fire`, `pool_update`, `pool_remove`, `pool_clear`, `bullet_rect`, `pool_draw`); `player.c` (`player_init`, `player_read_input`, `player_update`, `player_is_invulnerable`, `player_draw`) | cooldown, pool capacity and reuse, play-area bounds, blink |
-| Max (student 2) | `formation.c` (`formation_start_wave`, `formation_destroy`, `formation_update`, `formation_draw`, `formation_kill`, `formation_cleared`, `enemy_points`) | TODO |
-| Artiom (student 3) | `collisions.c` (`check_player_bullets`, `check_enemy_bullets`), score and HP display, `game_update`, `finish_wave`, `game_create`, `game_destroy`, `game_handle_keys`, `game_can_restart`, `hud_draw` | pause, restart, wave transitions, victory, both defeats, single kills, scoring, simultaneous hits, timer expiry and zero HP |
+| Max (student 2) | `formation.c` (`formation_start_wave`, `formation_destroy`, `formation_update`, `formation_draw`, `formation_kill`, `formation_cleared`, `enemy_points`) | formation boundaries, descent and shooter selection (team checks) |
+| Artiom Cuciuc (student 3) | `collisions.c` (`check_player_bullets`, `check_enemy_bullets`), score and HP display, `game_update`, `finish_wave`, `game_create`, `game_destroy`, `game_handle_keys`, `game_can_restart`, `hud_draw`, fullscreen | fullscreen, pause, restart, wave transitions, victory, both defeats, single kills, scoring, simultaneous hits, timer expiry and zero HP |
