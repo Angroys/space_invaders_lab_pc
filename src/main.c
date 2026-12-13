@@ -23,6 +23,18 @@ static void draw_loss(LossReason reason)
     DrawText("ESC to quit", center - MeasureText("ESC to quit", 18) / 2, 345, 18, LIGHTGRAY);
 }
 
+/* Display the final score, including the last enemy of wave three. */
+static void draw_win(int score)
+{
+    int center = SCREEN_WIDTH / 2;
+    const char *result = TextFormat("Final score: %d", score);
+
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.8f));
+    DrawText("YOU WIN!", center - MeasureText("YOU WIN!", 48) / 2, 225, 48, GREEN);
+    DrawText(result, center - MeasureText(result, 24) / 2, 292, 24, RAYWHITE);
+    DrawText("ESC to quit", center - MeasureText("ESC to quit", 18) / 2, 345, 18, LIGHTGRAY);
+}
+
 int main(void)
 {
     Game *game = calloc(1, sizeof(Game));
@@ -49,6 +61,7 @@ int main(void)
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Invaders");
     SetTargetFPS(TARGET_FPS);
 
+    int exit_code = 0;
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
 
@@ -56,6 +69,11 @@ int main(void)
         PlayerInput input = player_read_input();
 
         game_update(game, &input, dt);
+        if (game->quit_requested) {
+            fprintf(stderr, "Could not allocate enemies for the next wave.\n");
+            exit_code = 1;
+            break;
+        }
 
         /* draw */
         BeginDrawing();
@@ -66,9 +84,7 @@ int main(void)
         pool_draw(&game->enemy_bullets, (Color){ 200, 180, 255, 255 });
         player_draw(&game->player);
 
-        DrawText(TextFormat("player bullets: %d / %d",
-                            game->player_bullets.active_count,
-                            game->player_bullets.capacity),
+        DrawText(TextFormat("Wave: %d / %d", game->wave, MAX_WAVES),
                  10, 10, 20, RAYWHITE);
         DrawText(TextFormat("Score: %d", game->score), 230, 10, 18, RAYWHITE);
         DrawText(TextFormat("HP: %d", game->player.lives), 365, 10, 18, RAYWHITE);
@@ -77,6 +93,8 @@ int main(void)
 
         if (game->screen == SCREEN_LOST) {
             draw_loss(game->loss_reason);
+        } else if (game->screen == SCREEN_WON) {
+            draw_win(game->score);
         }
 
         EndDrawing();
@@ -88,5 +106,5 @@ int main(void)
     pool_destroy(&game->enemy_bullets);
     formation_destroy(&game->formation);
     free(game);
-    return 0;
+    return exit_code;
 }
