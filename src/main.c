@@ -1,11 +1,4 @@
-/*
- * TEMPORARY test harness for the player and the bullet pool.
- * Shows the ship, its bullets, the enemy formation and enemy bullets.
- * Player shots now score points. Enemy shots cost a life unless the ship is blinking.
- *
- * Controls: A/D or arrows to move, Space to shoot, Esc to quit.
- */
-
+/* Read input, update the game and draw the current screen. */
 #include <stdio.h>
 #include <stdlib.h>
 #include "raylib.h"
@@ -13,7 +6,22 @@
 #include "bullets.h"
 #include "player.h"
 #include "formation.h"
-#include "collisions.h"
+#include "game.h"
+
+/* Show why the game ended over the frozen play area. */
+static void draw_loss(LossReason reason)
+{
+    const char *message = "No lives left";
+    if (reason == LOSS_INVADED) {
+        message = "Enemies reached your zone";
+    }
+
+    int center = SCREEN_WIDTH / 2;
+    DrawRectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, Fade(BLACK, 0.8f));
+    DrawText("GAME OVER", center - MeasureText("GAME OVER", 48) / 2, 225, 48, RED);
+    DrawText(message, center - MeasureText(message, 24) / 2, 292, 24, RAYWHITE);
+    DrawText("ESC to quit", center - MeasureText("ESC to quit", 18) / 2, 345, 18, LIGHTGRAY);
+}
 
 int main(void)
 {
@@ -38,7 +46,7 @@ int main(void)
     game->wave = 1;
     game->screen = SCREEN_PLAYING;
 
-    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Invaders - player test");
+    InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Space Invaders");
     SetTargetFPS(TARGET_FPS);
 
     while (!WindowShouldClose()) {
@@ -47,15 +55,7 @@ int main(void)
         /* input */
         PlayerInput input = player_read_input();
 
-        /* update */
-        player_update(&game->player, &input, &game->player_bullets, dt);
-        pool_update(&game->player_bullets, dt);
-        formation_update(&game->formation, &game->enemy_bullets, dt);
-        pool_update(&game->enemy_bullets, dt);
-
-        /* Check hits after all objects have moved for this frame. */
-        check_player_bullets(game);
-        check_enemy_bullets(game);
+        game_update(game, &input, dt);
 
         /* draw */
         BeginDrawing();
@@ -74,6 +74,10 @@ int main(void)
         DrawText(TextFormat("HP: %d", game->player.lives), 365, 10, 18, RAYWHITE);
         DrawText("A/D move   SPACE shoot   ESC quit",
                  450, 10, 16, GRAY);
+
+        if (game->screen == SCREEN_LOST) {
+            draw_loss(game->loss_reason);
+        }
 
         EndDrawing();
     }
