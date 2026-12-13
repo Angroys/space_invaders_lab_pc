@@ -1,11 +1,9 @@
 /*
  * TEMPORARY test harness for the player and the bullet pool.
  * Shows the ship, its bullets, the enemy formation and enemy bullets.
- * No collisions, lives or game states yet: that's the game module,
- * which will replace this file.
+ * Player shots now score points. Enemy shots cost a life unless the ship is blinking.
  *
- * Controls: A/D or arrows to move, Space to shoot, H = pretend hit
- * (starts invulnerability so you can see the blink), Esc to quit.
+ * Controls: A/D or arrows to move, Space to shoot, Esc to quit.
  */
 
 #include <stdio.h>
@@ -15,6 +13,7 @@
 #include "bullets.h"
 #include "player.h"
 #include "formation.h"
+#include "collisions.h"
 
 int main(void)
 {
@@ -47,15 +46,16 @@ int main(void)
 
         /* input */
         PlayerInput input = player_read_input();
-        if (IsKeyPressed(KEY_H)) {
-            game->player.invuln_timer = PLAYER_INVULN_TIME;
-        }
 
         /* update */
         player_update(&game->player, &input, &game->player_bullets, dt);
         pool_update(&game->player_bullets, dt);
         formation_update(&game->formation, &game->enemy_bullets, dt);
         pool_update(&game->enemy_bullets, dt);
+
+        /* Check hits after all objects have moved for this frame. */
+        check_player_bullets(game);
+        check_enemy_bullets(game);
 
         /* draw */
         BeginDrawing();
@@ -70,8 +70,10 @@ int main(void)
                             game->player_bullets.active_count,
                             game->player_bullets.capacity),
                  10, 10, 20, RAYWHITE);
-        DrawText("A/D move   SPACE shoot   H test blink",
-                 360, 10, 18, GRAY);
+        DrawText(TextFormat("Score: %d", game->score), 230, 10, 18, RAYWHITE);
+        DrawText(TextFormat("HP: %d", game->player.lives), 365, 10, 18, RAYWHITE);
+        DrawText("A/D move   SPACE shoot   ESC quit",
+                 450, 10, 16, GRAY);
 
         EndDrawing();
     }

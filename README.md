@@ -43,7 +43,6 @@ In CLion: open the project folder, wait for CMake to load, press **Run**.
 | A / Left arrow | move left |
 | D / Right arrow | move right |
 | Space (hold) | shoot, limited by the cooldown |
-| H | test only: starts the post-hit blink |
 | Esc | quit |
 
 TODO: Enter to start, P to pause, R to restart (game states module).
@@ -56,6 +55,7 @@ TODO: Enter to start, P to pause, R to restart (game states module).
 | `src/bullets.c/.h` | heap bullet pool, used for player and enemy bullets |
 | `src/player.c/.h` | player input, movement, shooting cooldown, blink |
 | `src/formation.c/.h` | enemy grid, movement, edge descent, enemy fire, waves |
+| `src/collisions.c/.h` | player and enemy hits, points, damage and temporary invulnerability |
 | `src/main.c` | temporary test loop, will be replaced by the game module |
 
 ## Main data structures
@@ -95,11 +95,11 @@ Per wave (wave 1 to 3), set in `types.h`:
 | Hold Space: shots come with a pause (0.35 s), never more than 8 bullets on screen | OK |
 | Bullets that leave the screen free their slot and it gets reused | OK |
 | Ship stops at the left and right walls | OK |
-| H starts the blink, it stops by itself after 1.5 s | OK |
+| Enemy hit costs one life and starts a 1.5 s timer | OK (logic test) |
 | Formation reverses and drops once per wall contact | TODO |
 | Enemies shoot only from the bottom-most alive enemy of a column | TODO |
-| Several bullets near one enemy: one kill, points once | TODO |
-| Several hits on the player close together: invulnerability holds | TODO |
+| Several bullets near one enemy: one kill, points once | OK (logic test) |
+| Several hits on the player close together: invulnerability holds | OK (logic test) |
 | Clear a wave with bullets on screen: no leftovers | TODO |
 | Both defeats, victory after wave 3, restart | TODO |
 | Pause during invulnerability | TODO |
@@ -114,7 +114,7 @@ leaks --atExit -- ./build/space_invaders
 
 ## Known issues
 
-- No collisions, lives or game screens yet (game module in progress).
+- The test loop continues at zero HP or after clearing the first wave. Game screens and transitions are still pending.
 
 ## Contributions
 
@@ -122,4 +122,4 @@ leaks --atExit -- ./build/space_invaders
 |---|---|---|
 | Somis Roman (student 1) | `types.h`; `bullets.c` (`pool_create`, `pool_destroy`, `pool_fire`, `pool_update`, `pool_remove`, `pool_clear`, `bullet_rect`, `pool_draw`); `player.c` (`player_init`, `player_read_input`, `player_update`, `player_is_invulnerable`, `player_draw`) | cooldown, pool capacity and reuse, play-area bounds, blink |
 | Max (student 2) | `formation.c` (`formation_start_wave`, `formation_destroy`, `formation_update`, `formation_draw`, `formation_kill`, `formation_cleared`, `enemy_points`) | TODO |
-| Artiom (student 3) | collisions, damage and invulnerability, game states, score and HUD, restart (TODO: function names) | TODO |
+| Artiom (student 3) | `collisions.c` (`check_player_bullets`, `check_enemy_bullets`), score and HP display | single kills, scoring, simultaneous hits, timer expiry and zero HP |
