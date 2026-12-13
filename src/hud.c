@@ -16,7 +16,7 @@ static void draw_menu(void)
     centered("Survive all three waves", 225, 22, RAYWHITE);
     centered("ENTER to start", 305, 30, GOLD);
     centered("A/D or arrows to move     SPACE to shoot", 420, 19, RAYWHITE);
-    centered("P to pause     ESC to quit", 457, 18, LIGHTGRAY);
+    centered("P to pause     F fullscreen     ESC to quit", 457, 18, LIGHTGRAY);
 }
 
 static void draw_playfield(const Game *game)
@@ -29,7 +29,7 @@ static void draw_playfield(const Game *game)
     DrawText(TextFormat("Wave: %d / %d", game->wave, MAX_WAVES), 15, 10, 20, RAYWHITE);
     DrawText(TextFormat("Score: %d", game->score), 220, 10, 20, RAYWHITE);
     DrawText(TextFormat("HP: %d", game->player.lives), 430, 10, 20, RAYWHITE);
-    DrawText("P pause    ESC quit", 590, 12, 16, LIGHTGRAY);
+    DrawText("P pause   F fullscreen   ESC quit", 505, 12, 16, LIGHTGRAY);
 }
 
 void hud_draw(const Game *game)

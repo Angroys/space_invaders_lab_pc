@@ -3,6 +3,31 @@
 #include "game.h"
 #include "hud.h"
 
+/* Keep the game in 800 x 600 coordinates on any display. */
+static void draw_frame(const Game *game)
+{
+    int width = GetScreenWidth();
+    int height = GetScreenHeight();
+    float scale = (float)width / SCREEN_WIDTH;
+
+    /* Use the smaller scale so the whole playfield fits without stretching. */
+    if (SCREEN_HEIGHT * scale > height) {
+        scale = (float)height / SCREEN_HEIGHT;
+    }
+
+    Camera2D camera = {0};
+    camera.zoom = scale;
+    camera.offset.x = (width - SCREEN_WIDTH * scale) / 2;
+    camera.offset.y = (height - SCREEN_HEIGHT * scale) / 2;
+
+    BeginDrawing();
+    ClearBackground((Color){ 12, 10, 30, 255 });
+    BeginMode2D(camera);
+    hud_draw(game);
+    EndMode2D();
+    EndDrawing();
+}
+
 int main(void)
 {
     Game *game = game_create();
@@ -17,6 +42,11 @@ int main(void)
     int exit_code = 0;
     while (!WindowShouldClose()) {
         float dt = GetFrameTime();
+
+        /* F works on every screen without changing the game state. */
+        if (IsKeyPressed(KEY_F)) {
+            ToggleBorderlessWindowed();
+        }
 
         /* Menu actions happen once per press. Movement and fire can be held. */
         PlayerInput input = player_read_input();
@@ -45,10 +75,7 @@ int main(void)
             break;
         }
 
-        BeginDrawing();
-        ClearBackground((Color){ 12, 10, 30, 255 });
-        hud_draw(game);
-        EndDrawing();
+        draw_frame(game);
     }
 
     CloseWindow();

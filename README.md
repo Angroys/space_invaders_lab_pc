@@ -46,6 +46,7 @@ In CLion: open the project folder, wait for CMake to load, press **Run**.
 | Space (hold) | shoot, limited by the cooldown |
 | P | pause or resume |
 | R | restart from pause, victory or defeat |
+| F | toggle borderless fullscreen on any screen |
 | Esc | quit |
 
 ## Project structure
