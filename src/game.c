@@ -1,63 +1,7 @@
-#include <stdlib.h>
 #include "game.h"
 #include "bullets.h"
 #include "formation.h"
 #include "collisions.h"
-
-void game_destroy(Game *game)
-{
-    if (game == NULL) {
-        return;
-    }
-
-    /* Free the arrays before freeing the Game that holds their pointers. */
-    pool_destroy(&game->player_bullets);
-    pool_destroy(&game->enemy_bullets);
-    formation_destroy(&game->formation);
-    free(game);
-}
-
-Game *game_create(void)
-{
-    /* calloc starts the score at zero and makes partial cleanup safe. */
-    Game *game = calloc(1, sizeof(Game));
-    if (game == NULL) {
-        return NULL;
-    }
-
-    game->wave = 1;
-    game->screen = SCREEN_START;
-    game->loss_reason = LOSS_NONE;
-    player_init(&game->player);
-
-    if (!pool_create(&game->player_bullets, PLAYER_BULLET_CAPACITY) ||
-        !pool_create(&game->enemy_bullets, ENEMY_BULLET_CAPACITY) ||
-        !formation_start_wave(&game->formation, game->wave)) {
-        game_destroy(game);
-        return NULL;
-    }
-
-    return game;
-}
-
-void game_handle_keys(Game *game, bool start_pressed, bool pause_pressed)
-{
-    /* Use one branch per frame so a single press cannot pause and resume. */
-    if (game->screen == SCREEN_START && start_pressed) {
-        game->screen = SCREEN_PLAYING;
-    } else if (game->screen == SCREEN_PLAYING && pause_pressed) {
-        game->screen = SCREEN_PAUSED;
-    } else if (game->screen == SCREEN_PAUSED && pause_pressed) {
-        game->screen = SCREEN_PLAYING;
-    }
-}
-
-bool game_can_restart(const Game *game)
-{
-    return game->screen == SCREEN_PAUSED ||
-           game->screen == SCREEN_WON ||
-           game->screen == SCREEN_LOST;
-}
 
 /* Called once, after the last living enemy has been defeated. */
 static void finish_wave(Game *game)
@@ -85,7 +29,7 @@ static void finish_wave(Game *game)
 
 void game_update(Game *game, const PlayerInput *input, float dt)
 {
-    /* The menu, pause and result screens must freeze all movement and timers. */
+    /* Keep drawing the last frame after a win or loss, but stop movement and timers. */
     if (game->screen != SCREEN_PLAYING) {
         return;
     }
