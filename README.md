@@ -97,8 +97,8 @@ Per wave (wave 1 to 3), set in `types.h`:
 | Bullets that leave the screen free their slot and it gets reused | OK |
 | Ship stops at the left and right walls | OK |
 | Enemy hit costs one life and starts a 1.5 s timer | OK (logic test) |
-| Formation reverses and drops once per wall contact | TODO |
-| Enemies shoot only from the bottom-most alive enemy of a column | TODO |
+| Formation reverses and drops once per wall contact | OK (logic test) |
+| Enemies shoot only from the bottom-most alive enemy of a column | OK (logic test) |
 | Several bullets near one enemy: one kill, points once | OK (logic test) |
 | Several hits on the player close together: invulnerability holds | OK (logic test) |
 | Clear a wave with bullets on screen: no leftovers | OK (logic test) |
@@ -124,5 +124,5 @@ leaks --atExit -- ./build/space_invaders
 | Name | Modules / functions | Tests |
 |---|---|---|
 | Somis Roman (student 1) | `types.h`; `bullets.c` (`pool_create`, `pool_destroy`, `pool_fire`, `pool_update`, `pool_remove`, `pool_clear`, `bullet_rect`, `pool_draw`); `player.c` (`player_init`, `player_read_input`, `player_update`, `player_is_invulnerable`, `player_draw`) | cooldown, pool capacity and reuse, play-area bounds, blink |
-| Max (student 2) | `formation.c` (`formation_start_wave`, `formation_destroy`, `formation_update`, `formation_draw`, `formation_kill`, `formation_cleared`, `enemy_points`) | TODO |
+| Max (student 2) | `formation.c` (`formation_start_wave`, `formation_destroy`, `formation_update`, `formation_draw`, `formation_kill`, `formation_cleared`, `enemy_points`) | wall reverse and drop, bottom-row shooter pick, wave allocation and free, difficulty scaling per wave |
 | Artiom (student 3) | `collisions.c` (`check_player_bullets`, `check_enemy_bullets`), score and HP display, `game_update`, `finish_wave`, `draw_loss`, `draw_win` | wave transitions, victory, both defeats, single kills, scoring, simultaneous hits, timer expiry and zero HP |
