@@ -4,7 +4,6 @@
 #include <math.h>
 
 #include "raylib.h"
-#include "bullets.h"
 
 static EnemyType row_type(int row) {
     if (row == 0) return ENEMY_SQUID;
@@ -91,6 +90,20 @@ void formation_destroy(Formation *f) {
     f->rows = 0;
     f->cols = 0;
     f->alive_count = 0;
+}
+
+static bool pool_fire(BulletPool *pool, Vector2 pos, Vector2 vel) {
+    if (!pool || !pool->items) return false;
+    for (int i = 0; i < pool->capacity; ++i) {
+        if (!pool->items[i].active) {
+            pool->items[i].position = pos;
+            pool->items[i].velocity = vel;
+            pool->items[i].active = true;
+            pool->active_count++;
+            return true;
+        }
+    }
+    return false;
 }
 
 static int pick_shooter(const Formation *f) {
